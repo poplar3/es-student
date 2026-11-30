@@ -1,0 +1,32 @@
+#include "hardware/regs/addressmap.h"
+#include "hardware/regs/sio.h"
+#include "pico/stdlib.h"
+#include "hardware/gpio.h"
+
+const uint LED_PIN = 25;
+
+int main()
+{
+    // инициализируем пин светодиода
+    // настраиваем пин светодиода на выход
+
+    gpio_init(BUTTON_PIN);
+    gpio_set_dir(BUTTON_PIN, GPIO_IN);
+    gpio_pull_up(BUTTON_PIN);
+
+    bool led = false;
+    bool previous = false;
+
+    while (1)
+    {
+        bool current = gpio_get(BUTTON_PIN);
+
+        if (previous == true && current == false)
+        {
+            led = !led;
+            gpio_put(LED_PIN, led);
+        }
+
+        previous = current;
+    }
+}
