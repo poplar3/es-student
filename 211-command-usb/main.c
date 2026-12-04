@@ -20,7 +20,7 @@ bool get_button_debounce(uint pin)
     return state && gpio_get(pin);
 }
 
-void handle_command(int command)
+void handle_command(const char *command)
 {
     if (strcmp(command, "enable") == 0)
     {
