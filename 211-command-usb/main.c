@@ -5,6 +5,7 @@
 #include "led.h"
 #include "log.h"
 #include "device.h"
+#include "command.h"
 
 const uint BUTTON_PIN = 15;
 const uint DEBOUNCE_MS = 20;
@@ -12,6 +13,42 @@ const uint DEBOUNCE_MS = 20;
 #define LINE_SIZE 32
 char line[LINE_SIZE];
 uint line_length = 0;
+
+void cmd_enable(void)
+{
+    led_set(true);
+    LOG_INF("led %s\n", led_is_on() ? "on" : "off");
+}
+
+void cmd_disable(void)
+{
+    led_set(false);
+    LOG_INF("led %s\n", led_is_on() ? "on" : "off");
+}
+
+void cmd_info(void)
+{
+    device_info();
+}
+
+void cmd_version(void)
+{
+    log_version();
+}
+
+void cmd_ping(void) // Новая команда
+{
+    printf("pong\n");
+}
+
+// Таблица комманд
+const struct command_t commands[] = {
+    { "enable", cmd_enable },
+    { "disable", cmd_disable },
+    { "info", cmd_info },
+    { "version", cmd_version },
+    { "ping", cmd_ping },
+};
 
 bool get_button_debounce(uint pin)
 {
@@ -22,29 +59,21 @@ bool get_button_debounce(uint pin)
 
 void handle_command(const char *command)
 {
-    if (strcmp(command, "enable") == 0)
+    for (uint i = 0; i < COMMAND_COUNT; i++)
     {
-        led_set(true);
-        LOG_INF("led %s\n", led_is_on() ? "on" : "off");
+        if (strcmp(command, commands[i].name) == 0)
+        {
+            if (commands[i].handler != NULL)
+            {
+                commands[i].handler();
+            }
+            return;
+        }
     }
-    else if (strcmp(command, "disable") == 0)
-    {
-        led_set(false);
-        LOG_INF("led %s\n", led_is_on() ? "on" : "off");
-    }
-    else if (strcmp(command, "info") == 0)
-    {
-        device_info();
-    }
-    else if (strcmp(command, "version") == 0)
-    {
-        log_version();
-    }
-    else
-    {
-        LOG_ERR("unknown command: %s\n", command);
-    }
+
+    LOG_ERR("unknown command: %s\n", command);
 }
+
 
 void read_line(void)
 {
@@ -55,28 +84,26 @@ void read_line(void)
         return;
     }
 
-    // Если пришел конец строки (\r или \n)
     if (symbol == '\r' || symbol == '\n')
     {
-        putchar('\n'); // Эхо перевода строки
-        line[line_length] = '\0'; // Завершаем строку
+        putchar('\n'); 
+        line[line_length] = '\0';
 
-        if (line_length > 0) // Защита от пустой строки (например, если пришло \r\n)
+        if (line_length > 0)
         {
             LOG_DBG("got %s\n", line);
             handle_command(line);
         }
 
-        line_length = 0; // Сбрасываем счетчик для следующей команды
+        line_length = 0;
         return;
     }
 
-    // Если пришел обычный символ
     if (line_length + 1 < LINE_SIZE)
     {
         line[line_length] = (char)symbol;
         line_length = line_length + 1;
-        putchar(symbol); // Эхо символа в терминал
+        putchar(symbol);
     }
 }
 
