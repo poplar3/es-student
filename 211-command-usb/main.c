@@ -9,6 +9,10 @@
 const uint BUTTON_PIN = 15;
 const uint DEBOUNCE_MS = 20;
 
+#define LINE_SIZE 32
+char line[LINE_SIZE];
+uint line_length = 0;
+
 bool get_button_debounce(uint pin)
 {
     bool state = gpio_get(pin);
