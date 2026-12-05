@@ -5,6 +5,11 @@
 #include "hardware/regs/addressmap.h"
 #include "memory.h"
 
+int main(void);
+
+uint32_t data_variable = 100;
+uint32_t bss_variable;
+
 // Объявляем символы линкера
 extern char __flash_binary_start;
 extern char __flash_binary_end;
@@ -18,6 +23,7 @@ extern char __bss_end__;
 extern char __HeapLimit;
 extern char __StackBottom;
 extern char __StackTop;
+
 
 // Вспомогательная функция для печати строки таблицы
 static void row(const char *name, uintptr_t start, uintptr_t end)
