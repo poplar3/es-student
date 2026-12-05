@@ -3,7 +3,7 @@
 устройство: 2e8a:000a
 серийный номер: 5303284730E16E1C
 порт: COM3
-начало: 2026-12-06T03:10:42
+начало: 2026-12-06T03:25:17
    0.001 --> uptime
    0.004 <-- uptime
    0.004 <-- dbg read_line:128 got uptime
@@ -12,7 +12,7 @@
    0.404 <-- boot_info
    0.404 <-- dbg read_line:128 got boot_info
    0.405 <-- boot_info
-   0.405 <-- led: on
+   0.405 <-- led: 1
    0.406 <-- ram: total 262144, used 12345, free 249799
    0.801 --> uptime
    0.804 <-- uptime
@@ -22,7 +22,7 @@
    1.204 <-- boot_info
    1.204 <-- dbg read_line:128 got boot_info
    1.205 <-- boot_info
-   1.205 <-- led: off
+   1.205 <-- led: 0
    1.206 <-- ram: total 262144, used 12345, free 249799
    1.601 --> uptime
    1.604 <-- uptime
@@ -32,7 +32,7 @@
    2.004 <-- boot_info
    2.004 <-- dbg read_line:128 got boot_info
    2.005 <-- boot_info
-   2.005 <-- led: on
+   2.005 <-- led: 1
    2.006 <-- ram: total 262144, used 12345, free 249799
    2.401 --> uptime
    2.404 <-- uptime
@@ -42,6 +42,6 @@
    2.804 <-- boot_info
    2.804 <-- dbg read_line:128 got boot_info
    2.805 <-- boot_info
-   2.805 <-- led: off
+   2.805 <-- led: 0
    2.806 <-- ram: total 262144, used 12345, free 249799
 итог: отправлено команд 8, принято строк 40
