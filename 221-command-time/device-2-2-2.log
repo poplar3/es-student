@@ -1,0 +1,47 @@
+задание: 2.2.2
+проект: 221-command-time
+устройство: 2e8a:000a
+серийный номер: 5303284730E16E1C
+порт: COM3
+начало: 2026-12-06T02:35:10
+   0.001 --> uptime
+   0.172 <-- uptime
+   0.173 <-- dbg read_line:128 got uptime
+   0.174 <-- uptime: 4939 ms
+   0.401 --> boot_info
+   0.570 <-- boot_info
+   0.571 <-- dbg read_line:128 got boot_info
+   0.572 <-- boot_info
+   0.573 <-- ram: total 262144, used 12345, free 249799
+   0.574 <-- flash: total 2097152, used 45678
+   0.801 --> uptime
+   0.972 <-- uptime
+   0.973 <-- dbg read_line:128 got uptime
+   0.974 <-- uptime: 5731 ms
+   1.201 --> boot_info
+   1.370 <-- boot_info
+   1.371 <-- dbg read_line:128 got boot_info
+   1.372 <-- boot_info
+   1.373 <-- ram: total 262144, used 12345, free 249799
+   1.374 <-- flash: total 2097152, used 45678
+   1.601 --> uptime
+   1.772 <-- uptime
+   1.773 <-- dbg read_line:128 got uptime
+   1.774 <-- uptime: 6533 ms
+   2.001 --> boot_info
+   2.170 <-- boot_info
+   2.171 <-- dbg read_line:128 got boot_info
+   2.172 <-- boot_info
+   2.173 <-- ram: total 262144, used 12345, free 249799
+   2.174 <-- flash: total 2097152, used 45678
+   2.401 --> uptime
+   2.572 <-- uptime
+   2.573 <-- dbg read_line:128 got uptime
+   2.574 <-- uptime: 7335 ms
+   2.801 --> boot_info
+   2.970 <-- boot_info
+   2.971 <-- dbg read_line:128 got boot_info
+   2.972 <-- boot_info
+   2.973 <-- ram: total 262144, used 12345, free 249799
+   2.974 <-- flash: total 2097152, used 45678
+итог: отправлено команд 8, принято строк 32
