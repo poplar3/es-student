@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include "pico/stdlib.h"
 #include "hardware/regs/addressmap.h"
 #include "memory.h"
@@ -79,4 +80,58 @@ void mem_info(void)
     uint32_t heap_sz  = (uintptr_t)&__HeapLimit - (uintptr_t)&__bss_end__;
     uint32_t stack_sz = (uintptr_t)&__StackTop - (uintptr_t)&__StackBottom;
     printf("  ram free      %6u for heap and %u for stack\n", heap_sz, stack_sz);
+}
+
+void fw_info(void)
+{
+    data_variable++;
+    bss_variable++;
+
+    // сбрасываем бит Thumb (младший разряд)
+    uintptr_t main_addr = (uintptr_t)main;
+    uint16_t *main_code = (uint16_t *)(main_addr & ~1u);
+
+    uintptr_t fw_addr = (uintptr_t)fw_info;
+    uint16_t *fw_code = (uint16_t *)(fw_addr & ~1u);
+
+    uint32_t stack_variable = 1946;
+    uint32_t *heap_variable = malloc(sizeof(uint32_t));
+    if (heap_variable != NULL)
+    {
+        *heap_variable = 1951;
+    }
+
+    // Печать таблицы
+    printf("%-15s %-10s %s\n", "object", "address", "value");
+    
+    printf("%-15s 0x%08x  0x%04x\n", "main", (unsigned)main_addr, *main_code);
+    printf("%-15s 0x%08x  0x%04x\n", "fw_info", (unsigned)fw_addr, *fw_code);
+    
+    printf("%-15s 0x%08x\n", "commands", (unsigned)(uintptr_t)commands);
+
+    // Обход таблицы команд
+    for (uint i = 0; i < command_count; i++)
+    {
+        printf("- %-13s 0x%08x\n", commands[i].name, (unsigned)(uintptr_t)commands[i].handler);
+    }
+
+    // Константы
+    printf("%-15s 0x%08x  %s\n", "DEVICE_PROJECT", (unsigned)(uintptr_t)DEVICE_PROJECT, DEVICE_PROJECT);
+    printf("%-15s 0x%08x  %s\n", "DEVICE_BOARD", (unsigned)(uintptr_t)DEVICE_BOARD, DEVICE_BOARD);
+
+    // Переменные
+    printf("%-15s 0x%08x  %u\n", "data_variable", (unsigned)(uintptr_t)&data_variable, data_variable);
+    printf("%-15s 0x%08x  %u\n", "bss_variable", (unsigned)(uintptr_t)&bss_variable, bss_variable);
+    printf("%-15s 0x%08x  %u\n", "stack_variable", (unsigned)(uintptr_t)&stack_variable, stack_variable);
+    
+    if (heap_variable != NULL)
+    {
+        printf("%-15s 0x%08x  %u\n", "heap_variable", (unsigned)(uintptr_t)heap_variable, *heap_variable);
+    }
+    else
+    {
+        printf("%-15s NULL\n", "heap_variable");
+    }
+
+    free(heap_variable);
 }

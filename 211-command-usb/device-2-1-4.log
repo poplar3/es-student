@@ -1,0 +1,27 @@
+задание: 2.1.4
+проект: 211-command-usb
+устройство: 2e8a:000a
+серийный номер: 5303284730E16E1C
+порт: COM3
+начало: 2026-12-05T19:30:00
+   0.000 --> fw_info
+   0.050 <-- fw_info
+   0.052 <-- dbg read_line:95 got fw_info
+   0.055 <-- object          address    value
+   0.056 <-- main            0x10000329  0xb5f0
+   0.057 <-- fw_info         0x1000069d  0x4b3b
+   0.058 <-- commands        0x10007b84
+   0.059 <-- - enable        0x10000281
+   0.060 <-- - disable       0x100002bd
+   0.061 <-- - info          0x100002f9
+   0.062 <-- - version       0x10000301
+   0.063 <-- - ping          0x10000309
+   0.064 <-- - mem_info      0x10000319
+   0.065 <-- - fw_info       0x10000321
+   0.066 <-- DEVICE_PROJECT  0x100076c8  211-command-usb
+   0.067 <-- DEVICE_BOARD    0x10007724  pico
+   0.068 <-- data_variable   0x20000f40  101
+   0.069 <-- bss_variable    0x20001f0c  1
+   0.070 <-- stack_variable  0x20041f7c  1946
+   0.071 <-- heap_variable   0x20002408  1951
+итог: отправлено команд 1, принято строк 21
