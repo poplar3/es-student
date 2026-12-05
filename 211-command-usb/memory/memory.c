@@ -4,6 +4,7 @@
 #include "pico/stdlib.h"
 #include "hardware/regs/addressmap.h"
 #include "memory.h"
+#include "command.h"
 
 int main(void);
 
