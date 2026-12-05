@@ -1,8 +1,18 @@
 #include <stdio.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include "pico/stdlib.h"
 #include "hardware/regs/addressmap.h"
 #include "memory.h"
+#include "command.h"
+#include "device.h"
+#include "led.h"
+#include "hardware/gpio.h"
+
+int main(void);
+
+uint32_t data_variable = 100;
+uint32_t bss_variable;
 
 // Объявляем символы линкера
 extern char __flash_binary_start;
@@ -17,6 +27,7 @@ extern char __bss_end__;
 extern char __HeapLimit;
 extern char __StackBottom;
 extern char __StackTop;
+
 
 // Вспомогательная функция для печати строки таблицы
 static void row(const char *name, uintptr_t start, uintptr_t end)
@@ -79,4 +90,85 @@ void mem_info(void)
     uint32_t heap_sz  = (uintptr_t)&__HeapLimit - (uintptr_t)&__bss_end__;
     uint32_t stack_sz = (uintptr_t)&__StackTop - (uintptr_t)&__StackBottom;
     printf("  ram free      %6u for heap and %u for stack\n", heap_sz, stack_sz);
+}
+
+void fw_info(void)
+{
+    data_variable++;
+    bss_variable++;
+
+    // сбрасываем бит Thumb (младший разряд)
+    uintptr_t main_addr = (uintptr_t)main;
+    uint16_t *main_code = (uint16_t *)(main_addr & ~1u);
+
+    uintptr_t fw_addr = (uintptr_t)fw_info;
+    uint16_t *fw_code = (uint16_t *)(fw_addr & ~1u);
+
+    uint32_t stack_variable = 1946;
+    uint32_t *heap_variable = malloc(sizeof(uint32_t));
+    if (heap_variable != NULL)
+    {
+        *heap_variable = 1951;
+    }
+
+    // Печать таблицы
+    printf("%-15s %-10s %s\n", "object", "address", "value");
+    
+    printf("%-15s 0x%08x  0x%04x\n", "main", (unsigned)main_addr, *main_code);
+    printf("%-15s 0x%08x  0x%04x\n", "fw_info", (unsigned)fw_addr, *fw_code);
+    
+    printf("%-15s 0x%08x\n", "commands", (unsigned)(uintptr_t)commands);
+
+    // Обход таблицы команд
+    for (uint i = 0; i < command_count; i++)
+    {
+        printf("- %-13s 0x%08x\n", commands[i].name, (unsigned)(uintptr_t)commands[i].handler);
+    }
+
+    // Константы
+    printf("%-15s 0x%08x  %s\n", "DEVICE_PROJECT", (unsigned)(uintptr_t)DEVICE_PROJECT, DEVICE_PROJECT);
+    printf("%-15s 0x%08x  %s\n", "DEVICE_BOARD", (unsigned)(uintptr_t)DEVICE_BOARD, DEVICE_BOARD);
+
+    // Переменные
+    printf("%-15s 0x%08x  %u\n", "data_variable", (unsigned)(uintptr_t)&data_variable, data_variable);
+    printf("%-15s 0x%08x  %u\n", "bss_variable", (unsigned)(uintptr_t)&bss_variable, bss_variable);
+    printf("%-15s 0x%08x  %u\n", "stack_variable", (unsigned)(uintptr_t)&stack_variable, stack_variable);
+    
+    if (heap_variable != NULL)
+    {
+        printf("%-15s 0x%08x  %u\n", "heap_variable", (unsigned)(uintptr_t)heap_variable, *heap_variable);
+    }
+    else
+    {
+        printf("%-15s NULL\n", "heap_variable");
+    }
+
+    free(heap_variable);
+}
+
+void boot_info(void)
+{
+    // читаем таблицу векторов
+    #define VECTOR_TABLE 0x10000100
+    const uint32_t *vectors = (const uint32_t *)VECTOR_TABLE;
+    
+    uint32_t stack_top = vectors[0];
+    uint32_t reset_handler = vectors[1];
+
+    // читаем регистр GPIO_IN
+    #define GPIO_IN_REG 0xd0000004
+    volatile uint32_t *gpio_in = (volatile uint32_t *)GPIO_IN_REG;
+    
+    // получаем номер пина и вытаскиваем его бит из регистра
+    uint pin = led_pin();
+    uint32_t level = (*gpio_in >> pin) & 1u;
+
+    // печатаем
+    printf("vector table   0x%08x\n", (unsigned)VECTOR_TABLE);
+    printf("  stack top    0x%08x\n", (unsigned)stack_top);
+    printf("  reset        0x%08x\n", (unsigned)reset_handler);
+    printf("  reset (even) 0x%08x\n", (unsigned)(reset_handler & ~1u));
+    printf("gpio in        0x%08x\n", (unsigned)GPIO_IN_REG);
+    printf("  led bit      %u\n", (unsigned)level);
+    printf("  gpio_get     %u\n", (unsigned)gpio_get(pin));
 }
