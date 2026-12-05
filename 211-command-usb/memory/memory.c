@@ -5,6 +5,7 @@
 #include "hardware/regs/addressmap.h"
 #include "memory.h"
 #include "command.h"
+#include "device.h"
 
 int main(void);
 
