@@ -57,6 +57,10 @@ void cmd_uptime(void)
     uptime();
 }
 
+const uint CALC_PI_TERMS = 1000000;
+
+volatile double pi_result;
+
 double calc_pi(uint terms)
 {
     double sum = 0.0;
@@ -150,10 +154,6 @@ void read_line(void)
 const uint BLINK_HALF_PERIOD_MS = 500;
 
 uint64_t last_toggle_us = 0;
-
-const uint CALC_PI_TERMS = 1000000;
-
-volatile double pi_result;
 
 void blink(void)
 {
