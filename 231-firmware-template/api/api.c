@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "pico/stdlib.h"
 #include "api.h"
@@ -31,6 +32,31 @@ static void cmd_profiling_reset(const command_t *command)
     (void)command;
     profiling_reset_max();
     printf("profiling reset\n");
+}
+
+static bool parse_u32(const char *text, uint32_t *value)
+{
+    if (text == NULL || *text == '\0')
+    {
+        return false;
+    }
+
+    for (const char *p = text; *p != '\0'; p++)
+    {
+        if (*p < '0' || *p > '9')
+        {
+            return false;
+        }
+    }
+
+    unsigned long v = strtoul(text, NULL, 10);
+    if (v > 0xFFFFFFFFUL)
+    {
+        return false;
+    }
+
+    *value = (uint32_t)v;
+    return true;
 }
 
 typedef struct
