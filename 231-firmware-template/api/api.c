@@ -7,6 +7,7 @@
 #include "profiling.h"
 #include "led-task.h"
 #include "button-task.h"
+#include "pi-task.h"
 
 static bool parse_u32(const char *text, uint32_t *value)
 {
@@ -124,6 +125,64 @@ static void cmd_button(const command_t *command)
            (unsigned)button_task_get_press_count());
 }
 
+static void cmd_pi_start(const command_t *command)
+{
+    uint32_t terms = 1000000;
+
+    if (command->argc > 1)
+    {
+        printf("error: usage pi_start [<terms>]\n");
+        return;
+    }
+
+    if (command->argc == 1)
+    {
+        if (!parse_u32(command->argv[0], &terms))
+        {
+            printf("error: usage pi_start [<terms>]\n");
+            return;
+        }
+        if (terms == 0)
+        {
+            printf("error: terms must be greater than 0\n");
+            return;
+        }
+    }
+
+    if (!pi_task_start(terms))
+    {
+        printf("error: pi is busy\n");
+        return;
+    }
+
+    printf("pi: started, %u terms\n", (unsigned)terms);
+}
+
+static void cmd_pi(const command_t *command)
+{
+    (void)command;
+
+    switch (pi_task_get_state())
+    {
+    case PI_STATE_NOT_STARTED:
+        printf("pi: not started\n");
+        break;
+    case PI_STATE_RUNNING:
+        printf("pi: running\n");
+        break;
+    case PI_STATE_DONE:
+    {
+        double result = 0.0;
+        uint32_t time_ms = 0;
+        if (pi_task_get_result(&result, &time_ms))
+        {
+            printf("pi: %.9f in %u ms\n", result, (unsigned)time_ms);
+        }
+        break;
+    }
+    }
+}
+
 typedef struct
 {
     const char *name;
@@ -141,6 +200,8 @@ static const api_command_t commands[] = {
     { "profiling",       "timers results",                               cmd_profiling },
     { "profiling_reset", "reset timers",                                 cmd_profiling_reset },
     { "button", "button state and press count", cmd_button },
+    { "pi_start", "start pi calculation: pi_start [<terms>]", cmd_pi_start },
+    { "pi",       "pi result or state",                       cmd_pi },
 };
 
 static const uint command_count = sizeof(commands) / sizeof(commands[0]);

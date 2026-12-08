@@ -17,6 +17,8 @@ add_executable(${PROJECT_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}/api/api.c
     ${CMAKE_CURRENT_SOURCE_DIR}/led-task/led-task.c
     ${CMAKE_CURRENT_SOURCE_DIR}/button-task/button-task.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/button-task/button-task.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/pi-task/pi-task.c
 )
 target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}
@@ -27,6 +29,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/api
     ${CMAKE_CURRENT_SOURCE_DIR}/led-task
     ${CMAKE_CURRENT_SOURCE_DIR}/button-task
+    ${CMAKE_CURRENT_SOURCE_DIR}/button-task
+    ${CMAKE_CURRENT_SOURCE_DIR}/pi-task
 )
 target_link_libraries(${PROJECT_NAME} 
     pico_stdlib
