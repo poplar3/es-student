@@ -8,6 +8,8 @@
 #include "led-task.h"
 #include "button-task.h"
 #include "pi-task.h"
+#include "device.h"
+#include "profiling.h"
 
 static bool parse_u32(const char *text, uint32_t *value)
 {
@@ -92,7 +94,21 @@ static void cmd_led_period(const command_t *command)
 static void cmd_info(const command_t *command)
 {
     (void)command;
-    device_info();
+
+    device_info_t info;
+    device_get_info(&info);
+
+    printf("name: %s\n", DEVICE_NAME);
+    printf("version: %s\n", FIRMWARE_VERSION);
+    printf("project: %s\n", DEVICE_PROJECT);
+    printf("repo: %s\n", DEVICE_REPO);
+    printf("board: %s\n", info.board);
+    printf("serial: %s\n", info.serial);
+    printf("chip: manufacturer 0x%03x, part 0x%04x, revision %u\n",
+           (unsigned)info.manufacturer,
+           (unsigned)info.part,
+           (unsigned)info.revision);
+    printf("pico-sdk: %s\n", info.sdk_version);
 }
 
 static void cmd_uptime(const command_t *command)
@@ -104,16 +120,24 @@ static void cmd_uptime(const command_t *command)
 static void cmd_profiling(const command_t *command)
 {
     (void)command;
-    printf("loop       count %u     mean %.2f us  max %u us\n",
-           (unsigned)profiling_count(),
-           profiling_avg_us(),
-           (unsigned)profiling_max_us());
+    for (uint32_t id = 0; id < PROFILING_MAX; id++)
+    {
+        profiling_result_t result;
+        if (profiling_get(id, &result))
+        {
+            printf("%-10s count %-10u mean %.2f us  max %u us\n",
+                   result.name,
+                   (unsigned)result.count,
+                   result.mean_us,
+                   (unsigned)result.max_us);
+        }
+    }
 }
 
 static void cmd_profiling_reset(const command_t *command)
 {
     (void)command;
-    profiling_reset_max();
+    profiling_reset();
     printf("profiling reset\n");
 }
 
