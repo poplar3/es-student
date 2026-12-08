@@ -6,6 +6,7 @@
 #include "device.h"
 #include "profiling.h"
 #include "led-task.h"
+#include "button-task.h"
 
 static bool parse_u32(const char *text, uint32_t *value)
 {
@@ -115,6 +116,14 @@ static void cmd_profiling_reset(const command_t *command)
     printf("profiling reset\n");
 }
 
+static void cmd_button(const command_t *command)
+{
+    (void)command;
+    printf("button: %s, presses %u\n",
+           button_task_is_pressed() ? "pressed" : "released",
+           (unsigned)button_task_get_press_count());
+}
+
 typedef struct
 {
     const char *name;
@@ -131,6 +140,7 @@ static const api_command_t commands[] = {
     { "led_period",      "set blink period: led_period <period_ms>",     cmd_led_period },
     { "profiling",       "timers results",                               cmd_profiling },
     { "profiling_reset", "reset timers",                                 cmd_profiling_reset },
+    { "button", "button state and press count", cmd_button },
 };
 
 static const uint command_count = sizeof(commands) / sizeof(commands[0]);
