@@ -5,6 +5,87 @@
 #include "api.h"
 #include "device.h"
 #include "profiling.h"
+#include "led-task.h"
+
+static bool parse_u32(const char *text, uint32_t *value)
+{
+    if (text == NULL || *text == '\0')
+    {
+        return false;
+    }
+
+    for (const char *p = text; *p != '\0'; p++)
+    {
+        if (*p < '0' || *p > '9')
+        {
+            return false;
+        }
+    }
+
+    unsigned long v = strtoul(text, NULL, 10);
+    if (v > 0xFFFFFFFFUL)
+    {
+        return false;
+    }
+
+    *value = (uint32_t)v;
+    return true;
+}
+
+static void print_led_state(void)
+{
+    const char *state =
+        led_task_get_state() == LED_STATE_OFF   ? "off" :
+        led_task_get_state() == LED_STATE_ON    ? "on"  :
+                                                  "blink";
+    printf("led: %s, period %u ms\n", state, (unsigned)led_task_get_period_ms());
+}
+
+static void cmd_led_enable(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_ON);
+    print_led_state();
+}
+
+static void cmd_led_disable(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_OFF);
+    print_led_state();
+}
+
+static void cmd_led_blink(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_BLINK);
+    print_led_state();
+}
+
+static void cmd_led_period(const command_t *command)
+{
+    if (command->argc != 1)
+    {
+        printf("error: usage led_period <period_ms>\n");
+        return;
+    }
+
+    uint32_t period_ms = 0;
+    if (!parse_u32(command->argv[0], &period_ms))
+    {
+        printf("error: usage led_period <period_ms>\n");
+        return;
+    }
+
+    if (period_ms == 0)
+    {
+        printf("error: period_ms must be greater than 0\n");
+        return;
+    }
+
+    led_task_set_period_ms(period_ms);
+    print_led_state();
+}
 
 static void cmd_info(const command_t *command)
 {
@@ -34,31 +115,6 @@ static void cmd_profiling_reset(const command_t *command)
     printf("profiling reset\n");
 }
 
-static bool parse_u32(const char *text, uint32_t *value)
-{
-    if (text == NULL || *text == '\0')
-    {
-        return false;
-    }
-
-    for (const char *p = text; *p != '\0'; p++)
-    {
-        if (*p < '0' || *p > '9')
-        {
-            return false;
-        }
-    }
-
-    unsigned long v = strtoul(text, NULL, 10);
-    if (v > 0xFFFFFFFFUL)
-    {
-        return false;
-    }
-
-    *value = (uint32_t)v;
-    return true;
-}
-
 typedef struct
 {
     const char *name;
@@ -67,10 +123,14 @@ typedef struct
 } api_command_t;
 
 static const api_command_t commands[] = {
-    { "info",            "device passport",  cmd_info },
-    { "uptime",          "time since reset", cmd_uptime },
-    { "profiling",       "timers results",   cmd_profiling },
-    { "profiling_reset", "reset timers",     cmd_profiling_reset },
+    { "info",            "device passport",                              cmd_info },
+    { "uptime",          "time since reset",                             cmd_uptime },
+    { "led_enable",      "led on",                                       cmd_led_enable },
+    { "led_disable",     "led off",                                      cmd_led_disable },
+    { "led_blink",       "led blink",                                    cmd_led_blink },
+    { "led_period",      "set blink period: led_period <period_ms>",     cmd_led_period },
+    { "profiling",       "timers results",                               cmd_profiling },
+    { "profiling_reset", "reset timers",                                 cmd_profiling_reset },
 };
 
 static const uint command_count = sizeof(commands) / sizeof(commands[0]);
