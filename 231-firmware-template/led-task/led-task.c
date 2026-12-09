@@ -25,7 +25,7 @@ void led_task_init(void)
     led_state = LED_STATE_BLINK;
     led_period_ms = 1000;
     half_period_us = (uint64_t)led_period_ms * 1000 / 2;
-    last_toggle_us = time_us_64();
+    last_toggle_us = systime_us();
 
     // первое переключение сразу
     led_set(true);

@@ -6,6 +6,11 @@
 // Число секундомеров
 #define PROFILING_MAX 5
 
+// по умолчанию профилирование включено
+#ifndef PROFILING_ENABLED
+#define PROFILING_ENABLED 1
+#endif
+
 // Сумма замеров хранится в 32 битах: переполнится через ~71 минуту
 // непрерывной работы одного секундомера
 typedef struct
