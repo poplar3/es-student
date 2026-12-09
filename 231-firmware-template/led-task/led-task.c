@@ -2,6 +2,7 @@
 
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
+#include "systime/systime.h"
 
 // Состояние задачи: внутреннее связывание, только для этого файла
 static led_state_t led_state;
@@ -15,25 +16,6 @@ static void led_set(bool on)
     gpio_put(PICO_DEFAULT_LED_PIN, on);
 }
 
-// Проверка периода: следующее срабатывание отсчитывается от прошлого.
-// Если прибор отстал больше чем на период, пропущенные срабатывания
-// не догоняются, а отсчёт начинается заново (Ф3.4).
-static bool period_elapsed(uint64_t *last_us, uint64_t period_us)
-{
-    uint64_t now_us = time_us_64();
-
-    if (now_us - *last_us >= period_us)
-    {
-        *last_us += period_us;
-        if (now_us - *last_us >= period_us)
-        {
-            *last_us = now_us;
-        }
-        return true;
-    }
-
-    return false;
-}
 
 void led_task_init(void)
 {
@@ -62,8 +44,12 @@ void led_task_set_state(led_state_t state)
         led_set(true);
         break;
     case LED_STATE_BLINK:
-        last_toggle_us = time_us_64();
-        led_set(true);  // первое переключение сразу
+        if (systime_period_elapsed(&last_toggle_us, half_period_us))
+        {
+            led_set(!gpio_get(PICO_DEFAULT_LED_PIN));
+        }
+        // last_toggle_us = time_us_64();
+        // led_set(true);  // первое переключение сразу
         break;
     }
 }
@@ -100,7 +86,7 @@ void led_task_handle(void)
     case LED_STATE_ON:
         break;
     case LED_STATE_BLINK:
-        if (period_elapsed(&last_toggle_us, half_period_us))
+        if (systime_period_elapsed(&last_toggle_us, half_period_us))
         {
             led_set(!gpio_get(PICO_DEFAULT_LED_PIN));
         }

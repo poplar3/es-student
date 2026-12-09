@@ -1,6 +1,7 @@
 #include "pi-task.h"
 
 #include "pico/stdlib.h"
+#include "systime/systime.h"
 
 // прикидка: член ряда стоит 585 тактов, при 125 МГц это 4,68 мкс;
 // 100 членов — 468 мкс, укладывается в 0,5 мс
@@ -38,7 +39,7 @@ bool pi_task_start(uint32_t terms)
     pi_k = 0;
     pi_sum = 0.0;
     pi_sign = 1.0;
-    pi_start_us = time_us_64();
+    pi_start_us = systime_us();
     pi_state = PI_STATE_RUNNING;
     return true;
 }
@@ -69,7 +70,7 @@ void pi_task_handle(void)
     if (pi_k >= pi_terms)
     {
         pi_result = pi_sum * 4.0;
-        pi_time_ms = (uint32_t)((time_us_64() - pi_start_us) / 1000);
+        pi_time_ms = (uint32_t)((systime_us() - pi_start_us) / 1000);
         pi_state = PI_STATE_DONE;
     }
 }

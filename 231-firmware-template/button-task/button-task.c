@@ -3,6 +3,7 @@
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
 #include "led-task.h"
+#include "systime/systime.h"
 
 #define BUTTON_PIN 15
 #define DEBOUNCE_US 20000  // 20 мс
@@ -38,7 +39,7 @@ void button_task_init(void)
     gpio_pull_up(BUTTON_PIN);
 
     button_state = BUTTON_STATE_RELEASED;
-    state_since_us = time_us_64();
+    state_since_us = systime_us();
     press_count = 0;
 }
 
@@ -46,7 +47,7 @@ void button_task_handle(void)
 {
     // нажатая кнопка замыкает вывод на землю и даёт ноль
     bool pressed = !gpio_get(BUTTON_PIN);
-    uint64_t now_us = time_us_64();
+    uint64_t now_us = systime_us();
 
     switch (button_state)
     {

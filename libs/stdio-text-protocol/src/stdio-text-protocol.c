@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "pico/stdlib.h"
-#include "stdio-text-protocol.h"
+#include "stdio-text-protocol/stdio-text-protocol.h"
 
 static char buffer[STDIO_TEXT_PROTOCOL_LINE_SIZE];
 static uint32_t length = 0;

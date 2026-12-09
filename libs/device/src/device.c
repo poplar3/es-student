@@ -1,5 +1,6 @@
-#include "device.h"
-#include <stdio.h>
+#include "device/device.h"
+
+#include <stddef.h>
 #include "pico/unique_id.h"
 #include "pico/version.h"
 #include "hardware/regs/addressmap.h"
