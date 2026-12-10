@@ -9,6 +9,7 @@
 #include "hardware/irq.h"
 #include "hardware/pwm.h"
 #include "hardware/clocks.h"
+#include "hardware/watchdog.h"
 
 #define LED_PIN 25
 #define BUTTON_PIN 15
@@ -26,6 +27,7 @@
 #define ADC_CLOCK_HZ 48000000.0f
 #define TONE_PIN 20
 #define TONE_COUNT_HZ 1000000
+#define WATCHDOG_MAX_MS 8388
 
 typedef enum {
     ADC_FREE,
@@ -50,6 +52,9 @@ static volatile uint32_t stream_overruns;
 static uint32_t stream_samples;
 static uint32_t stream_next;
 
+static bool watchdog_reset;
+static uint32_t watchdog_restarts;
+
 static void on_stream_buffer(void)
 {
     for (int i = 0; i < 2; i++)
@@ -70,6 +75,17 @@ static void on_stream_buffer(void)
 
 void platform_init(void)
 {
+    watchdog_reset = watchdog_enable_caused_reboot();
+    if (watchdog_reset)
+    {
+        watchdog_hw->scratch[0]++;
+    }
+    else
+    {
+        watchdog_hw->scratch[0] = 0;
+    }
+    watchdog_restarts = watchdog_hw->scratch[0];
+
     stdio_init_all();
 
     gpio_init(LED_PIN);
@@ -449,4 +465,25 @@ bool platform_tone_set(uint32_t freq_hz)
     pwm_set_wrap(slice_num, wrap);
     pwm_set_gpio_level(TONE_PIN, level);
     return true;
+}
+
+bool platform_watchdog_enable(uint32_t timeout_ms)
+{
+    if (timeout_ms == 0 || timeout_ms > WATCHDOG_MAX_MS)
+    {
+        return false;
+    }
+    watchdog_enable(timeout_ms, true);
+    return true;
+}
+
+void platform_watchdog_feed(void)
+{
+    watchdog_update();
+}
+
+bool platform_watchdog_caused_reset(uint32_t *restarts)
+{
+    *restarts = watchdog_restarts;
+    return watchdog_reset;
 }
