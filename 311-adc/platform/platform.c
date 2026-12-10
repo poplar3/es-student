@@ -13,6 +13,8 @@
 // опорное напряжение АЦП на плате Pico и число уровней 12-разрядного кода
 #define ADC_VREF_V 3.3f
 #define ADC_LEVELS 4096
+// встроенный датчик температуры — канал 4
+#define ADC_TEMP_CHANNEL 4
 
 void platform_init(void)
 {
@@ -26,6 +28,8 @@ void platform_init(void)
     gpio_pull_up(BUTTON_PIN);
     adc_init();
     adc_gpio_init(ADC_PIN);
+    // включаем питание встроенного датчика температуры
+    adc_set_temp_sensor_enabled(true);
 }
 
 void platform_led_set(bool on)
@@ -42,4 +46,15 @@ float platform_voltage_read(void)
 {
     adc_select_input(ADC_CHANNEL);
     return adc_read() * ADC_VREF_V / ADC_LEVELS;
+}
+
+float platform_temp_read(void)
+{
+    adc_select_input(ADC_TEMP_CHANNEL);
+    
+    // Снимаем код и переводим в вольты (как в platform_voltage_read)
+    float voltage = adc_read() * ADC_VREF_V / ADC_LEVELS;
+    
+    // Формула из даташита (раздел 4.9.5)
+    return 27.0f - (voltage - 0.706f) / 0.001721f;
 }
