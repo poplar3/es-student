@@ -6,6 +6,7 @@
 
 #define LED_PIN 25
 #define BUTTON_PIN 15
+#define CHARGE_PIN 22
 
 // вход АЦП: вывод GP26, канал 0
 #define ADC_PIN 26
@@ -22,6 +23,10 @@ void platform_init(void)
 
     gpio_init(LED_PIN);
     gpio_set_dir(LED_PIN, GPIO_OUT);
+
+    gpio_init(CHARGE_PIN);
+    gpio_set_dir(CHARGE_PIN, GPIO_OUT);
+    gpio_put(CHARGE_PIN, false); // при старте конденсатор разряжен
 
     gpio_init(BUTTON_PIN);
     gpio_set_dir(BUTTON_PIN, GPIO_IN);
@@ -57,4 +62,9 @@ float platform_temp_read(void)
     
     // Формула из даташита (раздел 4.9.5)
     return 27.0f - (voltage - 0.706f) / 0.001721f;
+}
+
+void platform_charge_set(bool on)
+{
+    gpio_put(CHARGE_PIN, on);
 }
