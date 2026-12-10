@@ -4,6 +4,10 @@
 #include <stdint.h>
 #define PLATFORM_CAPTURE_MAX 2000
 
+#define PLATFORM_SAMPLE_RATE_HZ 44100
+#define PLATFORM_BLOCK_MAX 8192
+
+
 void platform_init(void);
 void platform_led_set(bool on);
 bool platform_button_read(void);
@@ -36,3 +40,8 @@ typedef struct {
 } platform_capture_t;
 
 void platform_capture_get(platform_capture_t *capture);
+
+bool platform_block_start(uint32_t count);
+bool platform_block_done(void);
+const uint16_t *platform_block_samples(void);
+uint32_t platform_block_time_us(void);
