@@ -17,7 +17,7 @@ add_library(platform STATIC
     platform/platform.c
 )
 
-add_compile_definitions(PROFILING_ENABLED=1)
+# add_compile_definitions(PROFILING_ENABLED=1)
 
 target_include_directories(platform PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
@@ -65,9 +65,14 @@ target_link_libraries(${PROJECT_NAME}
 )
 
 # выключатель профилирования: 0 - вызовов секундомеров в образе нет
-# target_compile_definitions(profiling PUBLIC
-#     PROFILING_ENABLED=1
-# )
+target_compile_definitions(profiling PUBLIC
+    PROFILING_ENABLED=1
+)
+
+# продублировать флаг для main.c и logic, чтобы макросы подменялись везде
+target_compile_definitions(${PROJECT_NAME} PRIVATE
+    PROFILING_ENABLED=1
+)
 
 pico_enable_stdio_usb(${PROJECT_NAME} 1)
 pico_enable_stdio_uart(${PROJECT_NAME} 0)

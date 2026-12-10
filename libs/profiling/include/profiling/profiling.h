@@ -7,8 +7,15 @@
 #define PROFILING_MAX 5
 
 // по умолчанию профилирование включено
-#ifndef PROFILING_ENABLED
-#define PROFILING_ENABLED 1
+// #ifndef PROFILING_ENABLED
+// #define PROFILING_ENABLED 1
+// #endif
+#if PROFILING_ENABLED
+void profiling_start(uint32_t id);
+void profiling_stop(uint32_t id);
+#else
+#define profiling_start(id) ((void)0)
+#define profiling_stop(id) ((void)0)
 #endif
 
 // Сумма замеров хранится в 32 битах: переполнится через ~71 минуту
