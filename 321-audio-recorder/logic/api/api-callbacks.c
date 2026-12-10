@@ -16,9 +16,11 @@
 #include "telemetry-task/telemetry-task.h"
 #include "platform/platform.h"
 #include "block-task/block-task.h"
+#include "stream-task/stream-task.h"
 
 // период телеметрии по умолчанию
 #define TELEMETRY_DEFAULT_PERIOD_MS 100
+#define STREAM_BLINK_PERIOD_MS 250
 
 static bool parse_u32(const char *text, uint32_t *value)
 {
@@ -454,6 +456,59 @@ static void cmd_dma_cap(const command_t *command)
     }
 }
 
+void api_send_frame(const stream_header_t *header, const uint8_t *data, uint32_t bytes)
+{
+    platform_write(header, sizeof(*header));
+    platform_write(data, bytes);
+}
+
+static void cmd_stream_start(const command_t *command)
+{
+    uint32_t bits = 16;
+
+    if (command->argc > 1)
+    {
+        printf("error: usage stream_start [8|16]\n");
+        return;
+    }
+
+    if (command->argc == 1)
+    {
+        if (!parse_u32(command->argv[0], &bits) || (bits != 8 && bits != 16))
+        {
+            printf("error: usage stream_start [8|16]\n");
+            return;
+        }
+    }
+
+    if (telemetry_task_get_state() == TELEMETRY_STATE_RUN || !stream_task_start(bits))
+    {
+        printf("error: adc busy\n");
+        return;
+    }
+
+    platform_blink_start(STREAM_BLINK_PERIOD_MS);
+    led_task_set_state(LED_STATE_OFF);
+    printf("stream: started, 44100 Hz, %u bit\n", (unsigned)bits);
+}
+
+static void cmd_stream_stop(const command_t *command)
+{
+    (void)command;
+    if (stream_task_get_state() != STREAM_STATE_RUN)
+    {
+        return;
+    }
+
+    stream_task_stop();
+    platform_blink_stop();
+
+    printf("stream: stopped, %u frames, %u samples, %u overruns\n",
+           (unsigned)stream_task_get_frames(),
+           (unsigned)stream_task_get_samples(),
+           (unsigned)stream_task_get_overruns());
+}
+
 const api_command_t api_commands[] = {
     { "info",            "device passport",                              cmd_info },
     { "uptime",          "time since reset",                             cmd_uptime },
@@ -477,6 +532,8 @@ const api_command_t api_commands[] = {
     { "cap_start", "start ADC capture: cap_start <N> <period_us>", cmd_cap_start },
     { "cap_dump",  "dump ADC capture results",                     cmd_cap_dump },
     { "dma_cap", "capture block via DMA: dma_cap <N>", cmd_dma_cap },
+    { "stream_start", "start audio stream: stream_start [8|16]", cmd_stream_start },
+    { "stream_stop",  "stop audio stream",                        cmd_stream_stop },
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
