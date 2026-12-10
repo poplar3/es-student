@@ -7,6 +7,8 @@ include(pico_sdk_import.cmake)
 project(231_firmware_template)
 pico_sdk_init()
 add_compile_options(-Wall)
+add_compile_options(-ffunction-sections -fdata-sections)
+add_link_options(-Wl,--gc-sections)
 
 # libs лежит вне папки проекта: второй аргумент задаёт каталог сборки
 add_subdirectory(../libs ${CMAKE_BINARY_DIR}/libs)

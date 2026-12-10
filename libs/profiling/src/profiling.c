@@ -26,32 +26,25 @@ void profiling_stopwatch_init(uint32_t id, const char *name)
     stopwatches[id].max_us = 0;
 }
 
+#if PROFILING_ENABLED
 void profiling_start(uint32_t id)
 {
-    if (id >= PROFILING_MAX)
-    {
-        return;
-    }
+    if (id >= PROFILING_MAX) return;
     stopwatches[id].start_us = time_us_32();
 }
 
 void profiling_stop(uint32_t id)
 {
-    if (id >= PROFILING_MAX)
-    {
-        return;
-    }
-
+    if (id >= PROFILING_MAX) return;
     uint32_t now_us = time_us_32();
     uint32_t elapsed_us = now_us - stopwatches[id].start_us;
-
     stopwatches[id].count++;
     stopwatches[id].sum_us += elapsed_us;
-    if (elapsed_us > stopwatches[id].max_us)
-    {
+    if (elapsed_us > stopwatches[id].max_us) {
         stopwatches[id].max_us = elapsed_us;
     }
 }
+#endif
 
 bool profiling_get(uint32_t id, profiling_result_t *result)
 {
