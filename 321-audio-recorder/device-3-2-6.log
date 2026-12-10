@@ -56,30 +56,30 @@
    3.504 <-- wdt_enable 2000
    3.505 <-- wdt: enabled, timeout 2000 ms
    4.001 --> uptime
-   4.004 <-- uptime
-   4.005 <-- uptime: 1500 ms
-   5.001 --> uptime
-   5.004 <-- uptime
-   5.005 <-- uptime: 2500 ms
-   5.501 --> hang
-   5.504 <-- hang
-   5.505 <-- hang: superloop stopped
-   7.501 --- ждём перезапуска платы
-   8.501 --- плата снова на связи
-   9.001 --> reset_reason
-   9.004 <-- reset_reason
-   9.005 <-- reset: watchdog, restarts 1
-   9.501 --> uptime
-   9.504 <-- uptime
-   9.505 <-- uptime: 1666 ms
-  10.001 --> info
-  10.004 <-- info
-  10.504 <-- name: es-recorder
-  10.505 <-- version: 1.0.0
-  10.505 <-- project: 321-audio-recorder
-  10.506 <-- repo: https://github.com/poplar3/es-student/
-  10.506 <-- board: pico
-  10.507 <-- serial: 5303284730E16E1C
-  10.507 <-- chip: manufacturer 0x927, part 0x0002, revision 2
-  10.508 <-- pico-sdk: 2.3.0
+   7.001 <-- uptime
+   7.004 <-- uptime: 7012 ms
+   7.501 --> uptime
+   8.001 <-- uptime
+   8.004 <-- uptime: 7516 ms
+   8.501 --> hang
+   8.504 <-- hang
+   8.505 <-- hang: superloop stopped
+  10.501 --- ждём перезапуска платы
+  11.501 --- плата снова на связи
+  12.001 --> reset_reason
+  12.004 <-- reset_reason
+  12.005 <-- reset: watchdog, restarts 1
+  12.501 --> uptime
+  12.504 <-- uptime
+  12.505 <-- uptime: 1666 ms
+  13.001 --> info
+  13.004 <-- info
+  13.504 <-- name: es-recorder
+  13.505 <-- version: 1.0.0
+  13.505 <-- project: 321-audio-recorder
+  13.506 <-- repo: https://github.com/poplar3/es-student/
+  13.506 <-- board: pico
+  13.507 <-- serial: 5303284730E16E1C
+  13.507 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+  13.508 <-- pico-sdk: 2.3.0
 итог: отправлено кадров 12, принято строк 51
