@@ -70,9 +70,9 @@ target_compile_definitions(profiling PUBLIC
 )
 
 # продублировать флаг для main.c и logic, чтобы макросы подменялись везде
-target_compile_definitions(${PROJECT_NAME} PRIVATE
-    PROFILING_ENABLED=1
-)
+# target_compile_definitions(${PROJECT_NAME} PRIVATE
+#     PROFILING_ENABLED=1
+# )
 
 pico_enable_stdio_usb(${PROJECT_NAME} 1)
 pico_enable_stdio_uart(${PROJECT_NAME} 0)
