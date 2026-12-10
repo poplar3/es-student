@@ -1,6 +1,5 @@
-#include "pi-task.h"
+#include "pi-task/pi-task.h"
 
-#include "pico/stdlib.h"
 #include "systime/systime.h"
 
 // прикидка: член ряда стоит 585 тактов, при 125 МГц это 4,68 мкс;
