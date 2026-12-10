@@ -1,0 +1,77 @@
+задание: 3.2.1
+проект: 321-audio-recorder
+устройство: 2e8a:000a
+серийный номер: 5303284730E16E1C
+порт: COM3
+начало: 2026-12-10T23:13:21
+   0.001 --> 
+   0.501 --> help
+   0.504 <-- help
+   0.504 <-- help             list of commands
+   0.505 <-- info             device passport
+   0.505 <-- uptime           time since reset
+   0.506 <-- led_enable       led on
+   0.506 <-- led_disable      led off
+   0.507 <-- led_blink        led blink
+   0.507 <-- led_period       set blink period: led_period <period_ms>
+   0.508 <-- button           button state and press count
+   0.508 <-- pi_start         start pi calculation: pi_start [<terms>]
+   0.509 <-- pi               pi result or state
+   0.509 <-- profiling        timers results
+   0.510 <-- profiling_reset  reset timers
+   0.510 <-- get_voltage      voltage on GP26, ADC input 0
+   0.511 <-- get_temp         chip temperature, degrees Celsius
+   0.511 <-- tm_start         start telemetry: tm_start [<period_ms>]
+   0.512 <-- tm_stop          stop telemetry
+   0.512 <-- charge_on        turn on RC charge
+   0.513 <-- charge_off       turn off RC charge
+   0.513 <-- timer_blink_start blink led by timer: timer_blink_start <period_ms>
+   0.514 <-- timer_blink_stop stop timer blink, number of toggles
+   1.501 --> info
+   1.504 <-- info
+   1.504 <-- name: es-recorder
+   1.505 <-- version: 1.0.0
+   1.505 <-- project: 321-audio-recorder
+   1.506 <-- repo: https://github.com/poplar3/es-student/
+   1.506 <-- board: pico
+   1.507 <-- serial: 5303284730E16E1C
+   1.507 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.508 <-- pico-sdk: 2.3.0
+   2.501 --> timer_blink_start 250
+   2.504 <-- timer_blink_start 250
+   2.505 <-- timer_blink: started, period 250 ms
+   3.501 --> pi_start 3000000
+   3.504 <-- pi_start 3000000
+   3.505 <-- pi: started, 3000000 terms
+   4.501 --> uptime
+   4.504 <-- uptime
+   4.505 <-- uptime: 4512 ms
+   5.501 --> info
+   5.504 <-- info
+   5.504 <-- name: es-recorder
+   5.505 <-- version: 1.0.0
+   5.505 <-- project: 321-audio-recorder
+   5.506 <-- repo: https://github.com/poplar3/es-student/
+   5.506 <-- board: pico
+   5.507 <-- serial: 5303284730E16E1C
+   5.507 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   5.508 <-- pico-sdk: 2.3.0
+   6.501 --> pi
+   6.504 <-- pi
+   6.505 <-- pi: running
+   8.501 --> timer_blink_stop
+   8.504 <-- timer_blink_stop
+   8.505 <-- timer_blink: stopped, 24 toggles
+   9.501 --> timer_blink_start 100
+   9.504 <-- timer_blink_start 100
+   9.505 <-- timer_blink: started, period 100 ms
+  11.501 --> timer_blink_stop
+  11.504 <-- timer_blink_stop
+  11.505 <-- timer_blink: stopped, 20 toggles
+  12.501 --> timer_blink_start 5
+  12.504 <-- timer_blink_start 5
+  12.505 <-- error: period_ms must be 10..60000
+  13.501 --> timer_blink_start
+  13.504 <-- timer_blink_start
+  13.505 <-- error: usage timer_blink_start <period_ms>
+итог: отправлено кадров 13, принято строк 60
