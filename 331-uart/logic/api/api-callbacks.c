@@ -21,6 +21,9 @@
 #define LINK_LEN 32
 static const char text_line[] = "0123456789ABCDEFGHIJKLMNOPQRSTUV";
 
+#define BLOCK_SIZE 64
+static uint8_t tx_block[BLOCK_SIZE];
+
 static bool parse_u32(const char *text, uint32_t *value)
 {
     if (text == NULL || *text == '\0')
@@ -455,6 +458,50 @@ static void cmd_parity(const command_t *command)
     printf("parity: uart0 %s, uart1 %s\n", command->argv[0], command->argv[1]);
 }
 
+static void print_block(const uint8_t *data, size_t size, uint32_t errors)
+{
+    platform_uart_rx_irq_set(false); // выключаем прерывание после обмена
+
+    bool match = (size > 0) && (memcmp(data, tx_block, size) == 0);
+
+    printf("block %s: %u/%u %s, err:", 
+           (errors & PLATFORM_UART_OE) ? "poll" : "irq", // определяем режим по ошибке OE
+           (unsigned)size, (unsigned)BLOCK_SIZE, 
+           match ? "match" : "mismatch");
+
+    if (errors == 0) printf(" none\n");
+    else {
+        if (errors & PLATFORM_UART_FE) printf(" FE");
+        if (errors & PLATFORM_UART_PE) printf(" PE");
+        if (errors & PLATFORM_UART_BE) printf(" BE");
+        if (errors & PLATFORM_UART_OE) printf(" OE");
+        printf("\n");
+    }
+}
+
+static void cmd_block(const command_t *command)
+{
+    if (command->argc != 1 || (strcmp(command->argv[0], "irq") != 0 && strcmp(command->argv[0], "poll") != 0))
+    {
+        printf("error: usage block irq|poll\n");
+        return;
+    }
+
+    for (uint32_t i = 0; i < BLOCK_SIZE; i++)
+    {
+        tx_block[i] = (uint8_t)i;
+    }
+
+    // Включаем прерывание только если "irq"
+    platform_uart_rx_irq_set(strcmp(command->argv[0], "irq") == 0);
+
+    if (!uart_task_start(PLATFORM_UART1, PLATFORM_UART0, tx_block, BLOCK_SIZE, print_block))
+    {
+        platform_uart_rx_irq_set(false);
+        printf("error: uart is busy\n");
+    }
+}
+
 const api_command_t api_commands[] = {
     { "info",            "device passport",                              cmd_info },
     { "uptime",          "time since reset",                             cmd_uptime },
@@ -474,6 +521,7 @@ const api_command_t api_commands[] = {
     { "baud_shift",      "shift UART1 baud rate: baud_shift <percent>",  cmd_baud_shift },
     { "text",            "32 characters from UART1 to UART0",            cmd_text },
     { "parity",          "parity of UART0 and UART1: parity <rx> <tx>",  cmd_parity },
+    { "block",           "64 bytes from UART1 to UART0: block irq|poll", cmd_block },
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);

@@ -4,6 +4,7 @@
 #include "hardware/gpio.h"
 #include "hardware/adc.h"
 #include "hardware/uart.h"
+#include "hardware/irq.h"
 
 #define LED_PIN 25
 #define BUTTON_PIN 15
@@ -20,9 +21,26 @@
 #define UART1_TX_PIN 8
 #define UART1_RX_PIN 9
 
+#define RX_BUFFER_SIZE 128
+
 static uart_inst_t *uart_of(platform_uart_t uart)
 {
     return uart == PLATFORM_UART0 ? uart0 : uart1;
+}
+
+static volatile uint8_t rx_buffer[RX_BUFFER_SIZE];
+static volatile uint32_t rx_count;
+
+static void on_uart0_rx(void)
+{
+    while (uart_is_readable(uart0))
+    {
+        uint8_t byte = uart_get_hw(uart0)->dr & 0xff;
+        if (rx_count < RX_BUFFER_SIZE)
+        {
+            rx_buffer[rx_count++] = byte;
+        }
+    }
 }
 
 void platform_init(void)
@@ -47,6 +65,9 @@ void platform_init(void)
     uart_init(uart1, UART_BAUD);
     gpio_set_function(UART1_TX_PIN, GPIO_FUNC_UART);
     gpio_set_function(UART1_RX_PIN, GPIO_FUNC_UART);
+
+    irq_set_exclusive_handler(UART0_IRQ, on_uart0_rx);
+    irq_set_enabled(UART0_IRQ, true);
 }
 
 void platform_led_set(bool on)
@@ -100,6 +121,10 @@ void platform_uart_clear(platform_uart_t uart)
     uart_inst_t *u = uart_of(uart);
     while (uart_is_readable(u)) (void)uart_get_hw(u)->dr;
     uart_get_hw(u)->rsr = 0;
+    if (uart == PLATFORM_UART0)
+    {
+        rx_count = 0;
+    }
 }
 
 bool platform_uart_put(platform_uart_t uart, uint8_t byte)
@@ -117,8 +142,18 @@ bool platform_uart_busy(platform_uart_t uart)
 
 size_t platform_uart_read(platform_uart_t uart, uint8_t *data, size_t size)
 {
-    uart_inst_t *u = uart_of(uart);
     size_t n = 0;
+
+    if (uart == PLATFORM_UART0)
+    {
+        for (uint32_t i = 0; i < rx_count && n < size; i++)
+        {
+            data[n++] = rx_buffer[i];
+        }
+        rx_count = 0; // очищаем буфер после чтения
+    }
+
+    uart_inst_t *u = uart_of(uart);
     while (uart_is_readable(u) && n < size)
     {
         data[n++] = uart_get_hw(u)->dr & 0xff;
@@ -144,4 +179,9 @@ void platform_uart_parity_set(platform_uart_t uart, platform_parity_t parity)
         UART_PARITY_ODD,
     };
     uart_set_format(uart_of(uart), 8, 1, parities[parity]);
+}
+
+void platform_uart_rx_irq_set(bool on)
+{
+    uart_set_irqs_enabled(uart0, on, false);
 }

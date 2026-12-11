@@ -1,0 +1,55 @@
+задание: 3.3.4
+проект: 331-uart
+устройство: 2e8a:000a
+серийный номер: 5303284730E16E1C
+порт: COM3
+начало: 2026-12-11T05:31:01
+   0.001 --> 
+   0.501 --> help
+   0.504 <-- help
+   0.504 <-- help             list of commands
+   0.505 <-- info             device passport
+   0.505 <-- uptime           time since reset
+   0.506 <-- edge             rise and fall of the RC line: edge pp|od
+   0.506 <-- loop             UART0 loopback: loop internal|pins
+   0.507 <-- echo             text through UART0 and back: echo <text>
+   0.507 <-- link             text from UART0 to UART1 and back: link <text>
+   0.508 <-- baud_shift       shift UART1 baud rate: baud_shift <percent>
+   0.508 <-- text             32 characters from UART1 to UART0
+   0.509 <-- parity           parity of UART0 and UART1: parity <rx> <tx>
+   0.510 <-- block            64 bytes from UART1 to UART0: block irq|poll
+   1.501 --> info
+   1.504 <-- info
+   1.504 <-- name: es-uart
+   1.505 <-- version: 1.0.0
+   1.505 <-- project: 331-uart
+   1.506 <-- repo: https://github.com/poplar3/es-student/
+   1.506 <-- board: pico
+   1.507 <-- serial: 5303284730E16E1C
+   1.507 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.508 <-- pico-sdk: 2.3.0
+   2.501 --> loop pins
+   2.504 <-- loop pins
+   2.505 <-- loop: pins
+   3.001 --> parity none none
+   3.004 <-- parity none none
+   3.005 <-- parity: uart0 none, uart1 none
+   3.501 --> baud_shift 0
+   3.504 <-- baud_shift 0
+   3.505 <-- baud_shift: uart1 115207 baud
+   4.001 --> block irq
+   4.004 <-- block irq
+   4.106 <-- block irq: 64/64 match, err: none
+   5.001 --> block poll
+   5.004 <-- block poll
+   5.206 <-- block poll: 32/64 match, err: OE
+   6.001 --> block irq
+   6.004 <-- block irq
+   6.106 <-- block irq: 64/64 match, err: none
+   7.001 --> block poll
+   7.004 <-- block poll
+   7.206 <-- block poll: 32/64 match, err: OE
+   8.001 --> block xx
+   8.004 <-- block xx
+   8.005 <-- error: usage block irq|poll
+итог: отправлено кадров 11, принято строк 38
