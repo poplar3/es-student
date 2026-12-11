@@ -524,19 +524,14 @@ static void print_scope_rx(const uint8_t *data, size_t size, uint32_t errors)
 static void print_scope(const uint16_t *samples, uint32_t count, uint32_t time_us)
 {
     (void)time_us;
-
-    // Возвращаем обоим UART скорость 115200
     platform_uart_baud_set(PLATFORM_UART0, 115200);
     platform_uart_baud_set(PLATFORM_UART1, 115200);
 
     printf("scope: %u samples, %u Hz, %u baud, uart1 ", (unsigned)count, PLATFORM_SAMPLE_RATE_HZ, (unsigned)scope_baud);
-    
-    for (size_t i = 0; i < scope_rx_size; i++)
-    {
+    for (size_t i = 0; i < scope_rx_size; i++) {
         char c = (char)scope_rx_data[i];
         putchar(isprint(c) ? c : '.');
     }
-
     if (scope_rx_errors == 0) printf(" err: none\n");
     else {
         printf(" err:");
@@ -549,19 +544,10 @@ static void print_scope(const uint16_t *samples, uint32_t count, uint32_t time_u
 
     for (uint32_t i = 0; i < count; i++)
     {
-        if (i % 16 == 0) 
-        {
-            printf("%u", (unsigned)samples[i]); // БЕЗ ПРОБЕЛА
-        }
-        else 
-        {
-            printf(" %u", (unsigned)samples[i]); // пробел ПЕРЕД числом
-        }
-
-        if (i % 16 == 15 || i == count - 1) 
-        {
-            printf("\n"); // Перевод строки
-        }
+        if (i % 16 == 0) printf("%u", (unsigned)samples[i]); // БЕЗ ПРОБЕЛА
+        else printf(" %u", (unsigned)samples[i]);           // ПРОБЕЛ ПЕРЕД ЧИСЛОМ
+        
+        if (i % 16 == 15 || i == count - 1) printf("\n");
     }
     printf("scope: end\n");
 }
