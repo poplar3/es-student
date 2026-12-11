@@ -473,7 +473,7 @@ bool platform_watchdog_enable(uint32_t timeout_ms)
     {
         return false;
     }
-    watchdog_enable(timeout_ms, true);
+    watchdog_enable(timeout_ms, false);
     return true;
 }
 
