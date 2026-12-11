@@ -1,5 +1,6 @@
 #include "edge-task/edge-task.h"
 #include "systime/systime.h"
+#include <stddef.h>
 
 #define EMPTY_V 0.05f
 #define RISE_V 2.0f
