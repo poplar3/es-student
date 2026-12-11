@@ -1,0 +1,53 @@
+задание: 3.3.2
+проект: 331-uart
+устройство: 2e8a:000a
+серийный номер: 5303284730E16E1C
+порт: COM3
+начало: 2026-12-11T05:09:03
+   0.001 --> 
+   0.501 --> help
+   0.504 <-- help
+   0.504 <-- help             list of commands
+   0.505 <-- info             device passport
+   0.505 <-- uptime           time since reset
+   0.506 <-- edge             rise and fall of the RC line: edge pp|od
+   0.506 <-- loop             UART0 loopback: loop internal|pins
+   0.507 <-- echo             text through UART0 and back: echo <text>
+   1.501 --> info
+   1.504 <-- info
+   1.504 <-- name: es-uart
+   1.505 <-- version: 1.0.0
+   1.505 <-- project: 331-uart
+   1.506 <-- repo: https://github.com/poplar3/es-student/
+   1.506 <-- board: pico
+   1.507 <-- serial: 5303284730E16E1C
+   1.507 <-- chip: manufacturer 0x927, part 0x0002, revision 2
+   1.508 <-- pico-sdk: 2.3.0
+   2.501 --> loop internal
+   2.504 <-- loop internal
+   2.505 <-- loop: internal
+   3.001 --> echo ping
+   3.004 <-- echo ping
+   3.106 <-- rx: ping err: none
+   3.501 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   3.504 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   3.804 <-- rx: 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   4.501 --> loop pins
+   4.504 <-- loop pins
+   4.505 <-- loop: pins
+   5.001 --> echo ping
+   5.004 <-- echo ping
+   5.106 <-- rx: ping err: none
+   5.501 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   5.504 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUV
+   5.804 <-- rx: 0123456789ABCDEFGHIJKLMNOPQRSTUV err: none
+   6.501 --> echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
+   6.504 <-- echo 0123456789ABCDEFGHIJKLMNOPQRSTUVW
+   6.505 <-- error: text longer than 32
+   7.001 --> echo
+   7.004 <-- echo
+   7.005 <-- error: usage echo <text>
+   7.501 --> loop xx
+   7.504 <-- loop xx
+   7.505 <-- error: usage loop internal|pins
+итог: отправлено кадров 12, принято строк 35

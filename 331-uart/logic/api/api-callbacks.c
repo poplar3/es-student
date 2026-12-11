@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <ctype.h>
 
 #include "device/device.h"
 #include "firmware.h"
@@ -13,6 +14,9 @@
 #include "profiling/profiling.h"
 #include "systime/systime.h"
 #include "edge-task/edge-task.h"
+#include "uart-task/uart-task.h"
+
+#define ECHO_MAX_LEN 32
 
 static bool parse_u32(const char *text, uint32_t *value)
 {
@@ -249,6 +253,80 @@ static void cmd_edge(const command_t *command)
     }
 }
 
+static void print_errors(uint32_t errors)
+{
+    if (errors == 0)
+    {
+        printf(" err: none");
+        return;
+    }
+
+    printf(" err:");
+    if (errors & PLATFORM_UART_FE) printf(" FE");
+    if (errors & PLATFORM_UART_PE) printf(" PE");
+    if (errors & PLATFORM_UART_BE) printf(" BE");
+    if (errors & PLATFORM_UART_OE) printf(" OE");
+}
+
+static void print_echo(const uint8_t *data, size_t size, uint32_t errors)
+{
+    printf("rx: ");
+    for (size_t i = 0; i < size; i++)
+    {
+        char c = (char)data[i];
+        putchar(isprint(c) ? c : '.');
+    }
+    print_errors(errors);
+    printf("\n");
+}
+
+static void cmd_loop(const command_t *command)
+{
+    if (command->argc != 1)
+    {
+        printf("error: usage loop internal|pins\n");
+        return;
+    }
+
+    if (strcmp(command->argv[0], "internal") == 0)
+    {
+        platform_uart_loop_set(true);
+        printf("loop: internal\n");
+    }
+    else if (strcmp(command->argv[0], "pins") == 0)
+    {
+        platform_uart_loop_set(false);
+        printf("loop: pins\n");
+    }
+    else
+    {
+        printf("error: usage loop internal|pins\n");
+    }
+}
+
+static void cmd_echo(const command_t *command)
+{
+    if (command->argc != 1)
+    {
+        printf("error: usage echo <text>\n");
+        return;
+    }
+
+    const char *text = command->argv[0];
+    size_t len = strlen(text);
+
+    if (len > ECHO_MAX_LEN)
+    {
+        printf("error: text longer than 32\n");
+        return;
+    }
+
+    if (!uart_task_start(PLATFORM_UART0, PLATFORM_UART0, (const uint8_t *)text, len, print_echo))
+    {
+        printf("error: uart is busy\n");
+    }
+}
+
 const api_command_t api_commands[] = {
     { "info",            "device passport",                              cmd_info },
     { "uptime",          "time since reset",                             cmd_uptime },
@@ -262,6 +340,8 @@ const api_command_t api_commands[] = {
     { "profiling",       "timers results",                               cmd_profiling },
     { "profiling_reset", "reset timers",                                 cmd_profiling_reset },
     { "edge",            "rise and fall of the RC line: edge pp|od",     cmd_edge },
+    { "loop",            "UART0 loopback: loop internal|pins",           cmd_loop },
+    { "echo",            "text through UART0 and back: echo <text>",     cmd_echo },
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
