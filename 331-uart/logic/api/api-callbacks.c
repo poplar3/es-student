@@ -549,9 +549,19 @@ static void print_scope(const uint16_t *samples, uint32_t count, uint32_t time_u
 
     for (uint32_t i = 0; i < count; i++)
     {
-        if (i % 16 == 0) printf("%u ", (unsigned)samples[i]);
-        else if (i % 16 == 15 || i == count - 1) printf("%u\n", (unsigned)samples[i]);
-        else printf("%u ", (unsigned)samples[i]);
+        if (i % 16 == 0) 
+        {
+            printf("%u", (unsigned)samples[i]); // БЕЗ ПРОБЕЛА
+        }
+        else 
+        {
+            printf(" %u", (unsigned)samples[i]); // пробел ПЕРЕД числом
+        }
+
+        if (i % 16 == 15 || i == count - 1) 
+        {
+            printf("\n"); // Перевод строки
+        }
     }
     printf("scope: end\n");
 }
