@@ -56,11 +56,11 @@
    3.504 <-- wdt_enable 2000
    3.505 <-- wdt: enabled, timeout 2000 ms
    4.001 --> uptime
-   7.001 <-- uptime
-   7.004 <-- uptime: 7012 ms
-   7.501 --> uptime
-   8.001 <-- uptime
-   8.004 <-- uptime: 7516 ms
+   4.004 <-- uptime
+   4.005 <-- uptime: 4010 ms
+   7.001 --> uptime
+   7.004 <-- uptime
+   7.005 <-- uptime: 7012 ms
    8.501 --> hang
    8.504 <-- hang
    8.505 <-- hang: superloop stopped
@@ -82,4 +82,4 @@
   13.507 <-- serial: 5303284730E16E1C
   13.507 <-- chip: manufacturer 0x927, part 0x0002, revision 2
   13.508 <-- pico-sdk: 2.3.0
-итог: отправлено кадров 12, принято строк 51
+итог: отправлено кадров 12, принято строк 52
