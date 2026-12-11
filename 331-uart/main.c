@@ -8,6 +8,7 @@
 #include "button-task/button-task.h"
 #include "pi-task/pi-task.h"
 #include "platform/platform.h"
+#include "edge-task/edge-task.h"
 
 typedef enum {
     STOPWATCH_LOOP,
@@ -15,6 +16,7 @@ typedef enum {
     STOPWATCH_LED,
     STOPWATCH_BUTTON,
     STOPWATCH_PI,
+    STOPWATCH_EDGE,
 } stopwatch_id_t;
 
 int main()
