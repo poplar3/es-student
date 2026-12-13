@@ -22,6 +22,7 @@ static bme280_t sensor = {
 static uint32_t period_ms = 0;
 static uint64_t next_poll_us = 0;
 static bool telemetry_needs_init = true;
+static bool tm_enabled = false;
 
 static int hex_digit(char c)
 {
@@ -199,13 +200,10 @@ static void bme_tm(const command_t *command)
     }
 
     period_ms = requested;
-    tm_enabled = (requested > 0); // <--- ВКЛЮЧАЕМ/ВЫКЛЮЧАЕМ
+    tm_enabled = (requested > 0);
     next_poll_us = platform_time_us(NULL) + (uint64_t)period_ms * 1000;
     puts("BME280_OK");
 }
-
-static bool tm_enabled = false; // новая переменная
-
 void logic_handle(void)
 {
     // Если телеметрия выключена - вообще ничего не делаем
