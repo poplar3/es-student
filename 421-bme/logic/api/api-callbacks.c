@@ -19,8 +19,8 @@ static bme280_t sensor = {
     .log = platform_bme_log,
 };
 
-static uint32_t period_ms;
-static uint64_t next_poll_us;
+static uint32_t period_ms = 0;
+static uint64_t next_poll_us = 0;
 static bool telemetry_needs_init = true;
 
 static int hex_digit(char c)
@@ -88,9 +88,6 @@ static void bme_init(const command_t *command)
             return;
         }
     }
-
-    bus.address = address;
-    printf("%s\n", status_name(bme280_init(&sensor)));
 
     bus.address = address;
     bme280_status_t status = bme280_init(&sensor);
