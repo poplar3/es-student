@@ -17,3 +17,7 @@ typedef uint8_t (*platform_register_read_t)(uint8_t reg);
 typedef void (*platform_register_write_t)(uint8_t reg, uint8_t value);
 
 void platform_slave_init(uint8_t address, platform_register_read_t read_register, platform_register_write_t write_register);
+void platform_spi_slave_reset(void);
+bool platform_spi_slave_selected(void);
+bool platform_spi_slave_receive(uint8_t *byte);
+void platform_spi_slave_reply(uint8_t byte);
