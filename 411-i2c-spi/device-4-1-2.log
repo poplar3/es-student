@@ -1,0 +1,19 @@
+задание: 4.1.2
+режим SPI: без датчика
+проект: 411-i2c-spi
+устройство: 2e8a:000a
+серийный номер: 5303284730E16E1C
+порт: COM3
+начало: 2026-12-13T13:51:34
+   0.001 --> help
+   0.151 <-- help
+   0.151 <-- help             list of commands
+   0.151 <-- i2c_write_reg    <address> <register> <value>
+   0.151 <-- i2c_read_reg     <address> <register>
+   0.151 <-- spi_write        <cs> <command> <value>
+   0.151 <-- spi_read         <cs> <command> [pause_us]
+   2.151 --> spi_read 0x00 0xD0
+   2.301 <-- spi_read 0x00 0xD0
+   2.301 <-- spi: cs 0x00 command 0xD0 value 0x00
+Предупреждение. SPI вернул 0x00 без датчика на шине.
+Обмен записан в device-4-1-2.log
