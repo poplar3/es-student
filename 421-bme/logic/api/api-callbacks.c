@@ -199,13 +199,17 @@ static void bme_tm(const command_t *command)
     }
 
     period_ms = requested;
+    tm_enabled = (requested > 0); // <--- ВКЛЮЧАЕМ/ВЫКЛЮЧАЕМ
     next_poll_us = platform_time_us(NULL) + (uint64_t)period_ms * 1000;
     puts("BME280_OK");
 }
 
+static bool tm_enabled = false; // новая переменная
+
 void logic_handle(void)
 {
-    if (period_ms == 0) return;
+    // Если телеметрия выключена - вообще ничего не делаем
+    if (!tm_enabled || period_ms == 0) return;
 
     uint64_t now = platform_time_us(NULL);
     if (now < next_poll_us) return;
