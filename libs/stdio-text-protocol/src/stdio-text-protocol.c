@@ -20,15 +20,10 @@ static void split_line(void)
 {
     command.argc = 0;
     command.truncated = truncated;
+    command.tail = NULL;
 
     char *p = buffer;
-
-    // пропускаем ведущие пробелы
-    while (*p == ' ')
-    {
-        p++;
-    }
-
+    while (*p == ' ') p++;
     command.name = p;
 
     while (*p != '\0')
@@ -37,21 +32,17 @@ static void split_line(void)
         {
             *p = '\0';
             p++;
-            while (*p == ' ')
-            {
-                p++;
-            }
-            if (*p == '\0')
-            {
-                break;
-            }
+            while (*p == ' ') p++;
+            if (*p == '\0') break;
+
             if (command.argc < STDIO_TEXT_PROTOCOL_MAX_ARGS)
             {
                 command.argv[command.argc++] = p;
             }
             else
             {
-                command.truncated = true;
+                // всё, что осталось — это tail (может содержать пробелы)
+                command.tail = p;
                 break;
             }
         }
@@ -133,4 +124,9 @@ const command_t *stdio_text_protocol_handle(void)
     // прочие символы (< 0x20, кроме перечисленных) протокол не определяет,
     // игнорируем
     return NULL;
+}
+
+const command_t *stdio_text_protocol_handle_with_tail(void)
+{
+    return stdio_text_protocol_handle();
 }

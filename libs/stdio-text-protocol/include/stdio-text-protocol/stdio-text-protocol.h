@@ -16,6 +16,7 @@ typedef struct
     // строка длиннее буфера или аргументов больше, чем помещается в argv:
     // команда принята не целиком, выполнять её нельзя
     bool truncated;
+    const char *tail;
 } command_t;
 
 void stdio_text_protocol_init(void);
@@ -23,3 +24,4 @@ void stdio_text_protocol_init(void);
 // Читает один символ, не ожидая его. Когда строка закончена, возвращает
 // команду, иначе NULL. Команда действительна до следующего вызова.
 const command_t *stdio_text_protocol_handle(void);
+const command_t *stdio_text_protocol_handle_with_tail(void);
