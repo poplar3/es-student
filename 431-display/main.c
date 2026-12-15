@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include "api/api.h"
 #include "api-callbacks.h"
 #include "platform/platform.h"
@@ -10,16 +11,22 @@ int main(void)
     middleware_t *middleware = middleware_init(pif);
 
     ui_bands(&middleware->display);
+    ui_es(&middleware->display);
 
     api_init(middleware);
     stdio_text_protocol_init();
 
     while (1)
     {
-        const command_t *command = stdio_text_protocol_handle_with_tail();
+        bool invalid_quotes;
+        const command_t *command = stdio_text_protocol_handle_quoted(&invalid_quotes);
         if (command != NULL)
         {
             api_handle(command);
+        }
+        else if (invalid_quotes)
+        {
+            puts("ERR_ARGS");
         }
     }
 }
